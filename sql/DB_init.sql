@@ -9,9 +9,9 @@ CREATE TABLE IF NOT EXISTS user_select(
     name VARCHAR(20) NOT NULL,
     uk_user_id CHAR(18) NOT NULL COLLATE utf8mb4_bin UNIQUE COMMENT '身份证',
     uk_mobile_phone_number VARCHAR(11) NOT NULL UNIQUE COMMENT '手机号',
-    salary_id INT NOT NULL COMMENT '薪资id',
-    address_id INT NOT NULL COMMENT '地址id',
-    position_id INT NOT NULL COMMENT '职位id',
+    salary_id INT UNSIGNED NOT NULL COMMENT '薪资id',
+    address_id INT UNSIGNED NOT NULL COMMENT '地址id',
+    position_id INT UNSIGNED NOT NULL COMMENT '职位id',
     gmt_create DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     gmt_modified DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT '用户表';
@@ -21,7 +21,7 @@ CREATE INDEX idx_user_select_name ON user_select(name);
 DROP TABLE IF EXISTS user_salary_select;
 CREATE TABLE IF NOT EXISTS user_salary_select(
     pk_salary_id INT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
-    salary INT NOT NULL COMMENT '薪资(月)',
+    salary INT UNSIGNED NOT NULL COMMENT '薪资(月)',
     gmt_create DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     gmt_modified DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT '薪资表';
