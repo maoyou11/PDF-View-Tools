@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Optional
 from sqlalchemy import String, DateTime, Index, func
 from sqlalchemy.dialects.mysql import BINARY, INTEGER, CHAR
-from sqlalchemy.ext.asyncio import create_async_engine,AsyncSession
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base, sessionmaker, Mapped, mapped_column
 from sqlalchemy import text
 
@@ -34,9 +34,20 @@ async_engine = create_async_engine(
     pool_recycle=300,  # 5分钟回收连接，防止断连
 )
 
+# SQLAlchemy 异步会话工厂
+async_session_local = async_sessionmaker(
+    bind=async_engine,  # 数据库连接引擎
+    class_=AsyncSession,  # 指定工厂生成的会话类型为异步会话(默认)
+    expire_on_commit=False
+)
+
+# 获取 AsyncSession 数据库会话对象
+async def get_database():
+    async with async_session_local() as session:
+        yield session
+
 
 Base = declarative_base()
-
 
 # 公共时间Mixin（数据库自动时间戳）
 class TimeColumnMixin:
