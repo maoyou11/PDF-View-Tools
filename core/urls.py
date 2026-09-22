@@ -4,9 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, text
 
-from conf.db_setting import get_database, UserFileSelect, UserSelect
+from conf.db_setting import get_database
+from db.model import UserFileSelect, UserSelect
 from conf.common_settings import *
 from lib.common import *
+
+
 
 
 # 注册根路由
@@ -47,11 +50,13 @@ async def key_get_id(key: str, value: str, db: AsyncSession = Depends(get_databa
         )
     )
 
-    if not res:
+    row = res.scalar_one_or_none()
+
+    if not row:
         raise HTTPException(status_code=404, detail="数据不存在")
 
     # 转化字节串 uuid
-    uid = uuid.UUID(bytes=getattr(res.scalar(), "pk_id"))
+    uid = uuid.UUID(bytes=row.pk_id)
 
     return {
         "code": 200,
@@ -65,6 +70,9 @@ async def get_history(page: int, size: int, db: AsyncSession = Depends(get_datab
     offset_num = (page - 1) * size
 
     print("offset", offset_num, "size", size)
+
+    if page < 1 or size < 1:
+        raise HTTPException(status_code=400, detail="页码和分页大小必须大于0")
 
     stmt = text("SELECT * FROM pdf_file_history_show LIMIT :offset_num,:size").bindparams(
         offset_num=offset_num,
